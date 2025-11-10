@@ -1,0 +1,78 @@
+--// PSYCHO MENU v1.0 (Static UI Preview)
+--// Built for Susano Executor
+--// Visual Only – No Functional Buttons Yet
+
+local menuOpen = false
+local headerImage = "https://cdn.corenexis.com/files/b/psycho_header.jpeg" -- Replace with your own GitHub/hosted URL for the uploaded image
+local categories = {
+    "Self",
+    "Combat",
+    "Vehicle",
+    "Visuals",
+    "Online",
+    "Server",
+    "Miscellaneous",
+    "Settings"
+}
+
+--// Insert key toggle
+local function IsKeyPressed(vk)
+    return Susano.IsKeyPressed and Susano.IsKeyPressed(vk)
+end
+
+--// Draw text centered or left aligned
+local function DrawText(x, y, text, scale, color, center)
+    Susano.DrawText(text, x, y, scale, color[1], color[2], color[3], color[4], center or false)
+end
+
+--// Main draw loop
+local function DrawMenu()
+    if not menuOpen then return end
+
+    local menuX, menuY = 0.06, 0.25
+    local menuWidth, menuHeight = 0.22, 0.5
+    local lineHeight = 0.045
+
+    -- Background box
+    Susano.DrawRect(menuX + menuWidth / 2, menuY + menuHeight / 2, menuWidth, menuHeight, 0, 0, 0, 180)
+
+    -- Header image
+    if Susano.DrawImage then
+        Susano.DrawImage(headerImage, menuX + menuWidth / 2, menuY - 0.08, menuWidth, 0.18, 255, 255, 255, 255)
+    else
+        Susano.DrawRect(menuX + menuWidth / 2, menuY - 0.08, menuWidth, 0.18, 80, 0, 120, 255)
+        DrawText(menuX + menuWidth / 2, menuY - 0.1, "PSYCHO MENU v1.0", 0.5, {255, 255, 255, 255}, true)
+    end
+
+    -- Title text
+    DrawText(menuX + menuWidth / 2, menuY + 0.02, "PSYCHO MENU v1.0", 0.4, {190, 0, 255, 255}, true)
+
+    -- Category list
+    local yOffset = menuY + 0.07
+    for i, category in ipairs(categories) do
+        local highlight = (i == 7) -- Just an example: highlights “Settings”
+        local bgColor = highlight and {190, 0, 255, 120} or {0, 0, 0, 0}
+        local textColor = highlight and {255, 255, 255, 255} or {200, 200, 200, 255}
+
+        if bgColor[4] > 0 then
+            Susano.DrawRect(menuX + menuWidth / 2, yOffset + lineHeight / 2, menuWidth, lineHeight, bgColor[1], bgColor[2], bgColor[3], bgColor[4])
+        end
+
+        DrawText(menuX + 0.015, yOffset + 0.012, category, 0.35, textColor, false)
+        yOffset = yOffset + lineHeight + 0.005
+    end
+end
+
+--// Main runtime thread
+Susano.CreateThread(function()
+    while true do
+        Susano.Wait(0)
+        if IsKeyPressed(0x2D) then -- INSERT key
+            menuOpen = not menuOpen
+            Susano.Wait(200)
+        end
+        if menuOpen then
+            DrawMenu()
+        end
+    end
+end)
